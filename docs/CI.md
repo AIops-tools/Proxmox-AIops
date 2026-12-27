@@ -13,7 +13,7 @@ suite. Renames include both sides. More than 300 changed paths do not truncate
 selection. Manual runs, merge queues and scheduled runs always use full tests.
 Only superseded PR runs are cancelled; release jobs have no such cancellation.
 
-The regular lane restores `uv.lock` with `uv sync --locked --dev` using Python
+The regular lane restores the Git-tracked `uv.lock` with `uv sync --locked --dev` using Python
 3.11. Weekly full runs are staggered across the product line. A separate weekly
 dependency-compatibility workflow resolves allowed upgrades in its disposable
 runner, uses Python 3.13, runs full checks and retains the resolved lock. It never
