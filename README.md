@@ -100,7 +100,7 @@ targets:
                               # least-privilege user, NOT root@pam
     node: pve1
     auth_kind: token
-    verify_ssl: false          # self-signed lab certs only
+    verify_ssl: true           # validate the server certificate
 ```
 
 `~/.proxmox-aiops/.env` (chmod 600): `PROXMOX_PVE_LAB_SECRET=<token-uuid>`
@@ -120,3 +120,24 @@ double confirmation and support `--dry-run` (notably `backup restore`, which is
 Coverage is intentionally focused. **Missing a device, action, or feature you need?** Open an issue or pull request at [github.com/AIops-tools/Proxmox-AIops](https://github.com/AIops-tools/Proxmox-AIops/issues) — feature requests, contributions, and comments are all welcome.
 
 License: MIT.
+
+## Sensitive credential input
+
+`proxmox-aiops secret set <target>` keeps the existing hidden terminal prompt.
+For automation, provide the credential through redirected standard input:
+
+```bash
+proxmox-aiops secret set primary --stdin < /protected/path/credential.txt
+```
+
+Inject `PROXMOX_AIOPS_MASTER_PASSWORD` through your existing runtime secret mechanism when
+running noninteractively; stdin carries the target credential, not the master
+password. Input is bounded to 65,536 characters and removes exactly one final
+LF or CRLF, preserving all other whitespace. Protect and manage any source
+file separately. Python text-stream decoding can normalize source line endings.
+`--value` remains compatible but warns on stderr because a
+command-line value can appear in shell history or process listings.
+
+The store encrypts `secrets.enc`; this does not erase legacy `.env`/`.env.migrated`,
+client-configuration files, backups, or other plaintext copies. Review and
+remove those copies under your own retention procedure after verification.
